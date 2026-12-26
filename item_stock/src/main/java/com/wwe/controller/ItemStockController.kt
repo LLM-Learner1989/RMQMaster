@@ -10,16 +10,16 @@ import org.springframework.web.bind.annotation.RestController
 @RestController
 class ItemStockController {
 
-    companion object {
-        @JvmStatic
-        private var stock = 10
-    }
-
     @GetMapping("/decr")
     fun decr() {
         stock--
         if (stock < 0) {
             throw RuntimeException("商品库存不足！")
         }
+    }
+
+    private companion object {
+        @JvmStatic
+        private var stock = 10
     }
 }
