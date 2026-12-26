@@ -1,0 +1,10 @@
+server:
+  port: 80
+
+spring:
+  application:
+    name: place-order
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 172.16.9.130:8848
