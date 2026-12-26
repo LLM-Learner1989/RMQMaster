@@ -5,13 +5,11 @@ target/
 .kotlin
 
 ### IntelliJ IDEA ###
-.idea/modules.xml
-.idea/jarRepositories.xml
-.idea/compiler.xml
-.idea/libraries/
+.idea/
 *.iws
 *.iml
 *.ipr
+out/
 
 ### Eclipse ###
 .apt_generated
@@ -34,6 +32,20 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Java ###
+*.class
+*.log
+*.hprof
+hs_err_pid*
+replay_pid*
+
+### Spring Boot ###
+HELP.md
+src/main/resources/application-local.yml
+src/main/resources/application-local.properties
+src/main/resources/application-*-secrets.yml
+src/main/resources/application-*-secrets.properties
 
 ### Mac OS ###
 .DS_Store
