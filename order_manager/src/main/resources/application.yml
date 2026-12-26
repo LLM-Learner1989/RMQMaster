@@ -1,0 +1,10 @@
+server:
+  port: 82
+
+spring:
+  application:
+    name: order-manager
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 172.16.9.130:8848
