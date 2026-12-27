@@ -1,9 +1,11 @@
 package com.wwe.config
 
+import com.wwe.mapper.ResendMapper
 import com.wwe.utils.GlobalCache
 import lombok.extern.slf4j.Slf4j
 import org.springframework.amqp.rabbit.connection.ConnectionFactory
 import org.springframework.amqp.rabbit.core.RabbitTemplate
+import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 
@@ -14,6 +16,9 @@ import org.springframework.context.annotation.Configuration
 @Configuration
 @Slf4j
 class RabbitTemplateConfig {
+
+    @Autowired
+    lateinit var resendMapper: ResendMapper
 
     /**
      * 覆盖 Spring Boot 自动装配的 RabbitTemplate。
@@ -34,6 +39,9 @@ class RabbitTemplateConfig {
                 GlobalCache.remove(correlationData?.id.orEmpty())
             } else {
                 log.error("confirm 回调：消息未到达交换机, cause=$cause, correlationData=$correlationData")
+                val map = GlobalCache.get(correlationData?.id.orEmpty()) as? MutableMap<String, Any>
+                    ?: return@setConfirmCallback
+                resendMapper.save(map)
             }
         }
 
