@@ -1,5 +1,7 @@
 package com.wwe.config
 
+import com.wwe.utils.GlobalCache
+import lombok.extern.slf4j.Slf4j
 import org.springframework.amqp.rabbit.connection.ConnectionFactory
 import org.springframework.amqp.rabbit.core.RabbitTemplate
 import org.springframework.context.annotation.Bean
@@ -10,6 +12,7 @@ import org.springframework.context.annotation.Configuration
  * 保证生产者消息投递的可靠性
  */
 @Configuration
+@Slf4j
 class RabbitTemplateConfig {
 
     /**
@@ -27,9 +30,10 @@ class RabbitTemplateConfig {
         //3、设置confirm回调：Broker 收到（确认）消息后回调，ack=true 表示消息已成功到达交换机
         rabbitTemplate.setConfirmCallback { correlationData, ack, cause ->
             if (ack) {
-                println("confirm 回调：消息成功到达交换机, correlationData=$correlationData")
+                log.info("confirm 回调：消息成功到达交换机, correlationData=$correlationData")
+                GlobalCache.remove(correlationData?.id.orEmpty())
             } else {
-                println("confirm 回调：消息未到达交换机, cause=$cause, correlationData=$correlationData")
+                log.error("confirm 回调：消息未到达交换机, cause=$cause, correlationData=$correlationData")
             }
         }
 
