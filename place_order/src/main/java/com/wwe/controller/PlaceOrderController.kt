@@ -3,10 +3,13 @@ package com.wwe.controller
 import com.wwe.client.ItemStockClient
 import com.wwe.client.OrderManagerClient
 import com.wwe.constant.MQConstant
+import com.wwe.utils.GlobalCache
+import org.springframework.amqp.rabbit.connection.CorrelationData
 import org.springframework.amqp.rabbit.core.RabbitTemplate
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RestController
+import java.util.*
 
 /**
  * 因为下单功能，核心就在于扣除库存成功，以及创建订单成功。
@@ -52,10 +55,26 @@ class PlaceOrderController {
 //        // 5、调用商家服务，通知商家用户已下单
 //        businessClient.notifyBusiness()
 
-        // 将同步方式修改为基于 MQ 的异步方式
-        // 这里的 "" 不是"路由键有意义"，而是API 的位置参数占位符。fanout 忽略它，但你不能省略它——省略会导致消息被误投到 RabbitMQ 的默认交换机，静默丢失。
-        rabbitTemplate.convertAndSend(MQConstant.PLACE_ORDER_EXCHANGE, "", "三个小鬼是否收到消息？")
+        // 将之前的同步方式注释
+        /*...*/
 
+        val userAndOrderInfo = "三个小鬼是否收到消息？"
+
+        // 声明当前消息的id标识
+        val id = UUID.randomUUID().toString()
+
+        // 封装消息的全部信息
+        val map = mutableMapOf<String, Any>()
+        map["message"] = userAndOrderInfo
+        map["exchange"] = MQConstant.PLACE_ORDER_EXCHANGE
+        map["routingKey"] = ""
+
+        // 将id标识和消息存储到全局缓存中
+        GlobalCache.set(id, map)
+
+        // 将同步方式修改为基于 RabbitMQ 的异步方式
+        // 这里的 "" 不是"路由键有意义"，而是API 的位置参数占位符。fanout 忽略它，但你不能省略它——省略会导致消息被误投到 RabbitMQ 的默认交换机，静默丢失。
+        rabbitTemplate.convertAndSend(MQConstant.PLACE_ORDER_EXCHANGE, "", userAndOrderInfo, CorrelationData(id))
 
         println("place order cost time: ${System.currentTimeMillis() - start}")
 
