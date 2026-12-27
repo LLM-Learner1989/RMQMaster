@@ -8,5 +8,5 @@ interface BusinessServiceClient {
 
     @GetMapping("/notify")
     @Throws(InterruptedException::class)
-    fun notify()
+    fun notifyBusiness()
 }
