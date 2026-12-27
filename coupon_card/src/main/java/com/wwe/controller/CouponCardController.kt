@@ -9,7 +9,7 @@ class CouponCardController {
     @GetMapping("/coupon")
     @Throws(InterruptedException::class)
     fun coupon() {
-       Thread.sleep(400)
+        Thread.sleep(400)
         println("优惠券扣除成功！")
     }
 }
