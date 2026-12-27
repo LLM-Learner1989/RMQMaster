@@ -8,3 +8,9 @@ spring:
     nacos:
       discovery:
         server-addr: 172.16.9.130:8848
+  rabbitmq:
+    host: 172.16.9.130
+    port: 5672
+    username: punk
+    password: rot
+    virtual-host: rabbitmq
