@@ -2,7 +2,7 @@ package com.wwe.config
 
 import com.wwe.mapper.ResendMapper
 import com.wwe.utils.GlobalCache
-import lombok.extern.slf4j.Slf4j
+import org.slf4j.LoggerFactory
 import org.springframework.amqp.rabbit.connection.ConnectionFactory
 import org.springframework.amqp.rabbit.core.RabbitTemplate
 import org.springframework.beans.factory.annotation.Autowired
@@ -14,7 +14,6 @@ import org.springframework.context.annotation.Configuration
  * 保证生产者消息投递的可靠性
  */
 @Configuration
-@Slf4j
 class RabbitTemplateConfig {
 
     @Autowired
@@ -57,5 +56,9 @@ class RabbitTemplateConfig {
 
         //5、返回RabbitTemplate对象
         return rabbitTemplate
+    }
+
+    companion object {
+        private val log = LoggerFactory.getLogger(RabbitTemplateConfig::class.java)
     }
 }
