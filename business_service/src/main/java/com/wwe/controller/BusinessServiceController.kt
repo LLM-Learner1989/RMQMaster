@@ -8,7 +8,7 @@ class BusinessServiceController {
 
     @GetMapping("/notify")
     @Throws(InterruptedException::class)
-    fun notify() {
+    fun notifyMerchant() {
         Thread.sleep(400)
         println("通知商家成功！")
     }
