@@ -53,6 +53,7 @@ class PlaceOrderController {
 //        businessClient.notifyBusiness()
 
         // 将同步方式修改为基于 MQ 的异步方式
+        // 这里的 "" 不是"路由键有意义"，而是API 的位置参数占位符。fanout 忽略它，但你不能省略它——省略会导致消息被误投到 RabbitMQ 的默认交换机，静默丢失。
         rabbitTemplate.convertAndSend(MQConstant.PLACE_ORDER_EXCHANGE, "", "三个小鬼是否收到消息？")
 
 
