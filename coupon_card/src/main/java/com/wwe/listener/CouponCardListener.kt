@@ -18,6 +18,7 @@ class CouponCardListener {
      * - Message message：原始消息对象，可拿到 messageProperties
      */
     @RabbitListener(queues = [MQConstant.COUPON_QUEUE])
+    @Throws(InterruptedException::class)
     fun consume(msg: String, channel: Channel, message: Message) {
         Thread.sleep(400)
         println("监听到优惠卷扣除成功：$msg")
