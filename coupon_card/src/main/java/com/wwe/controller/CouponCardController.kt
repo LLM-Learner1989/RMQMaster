@@ -6,15 +6,10 @@ import org.springframework.web.bind.annotation.RestController
 @RestController
 class CouponCardController {
 
-    @GetMapping("/decrCoupon")
-    fun decrCoupon() {
-        coupon--
-        if (coupon < 0) {
-            throw RuntimeException("优惠券不足！")
-        }
-    }
-
-    private companion object {
-        private var coupon = 5
+    @GetMapping("/coupon")
+    @Throws(InterruptedException::class)
+    fun coupon() {
+       Thread.sleep(400)
+        println("优惠券扣除成功！")
     }
 }
