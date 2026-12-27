@@ -33,6 +33,7 @@ class PlaceOrderController {
 
     /**
      * 模拟用户下单操作
+     * example: 浏览器访问 http://localhost/po
      * @return
      */
     @GetMapping("/po")
