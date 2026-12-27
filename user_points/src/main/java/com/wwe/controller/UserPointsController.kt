@@ -6,15 +6,10 @@ import org.springframework.web.bind.annotation.RestController
 @RestController
 class UserPointsController {
 
-    @GetMapping("/decrPoints")
-    fun decrPoints() {
-        points -= 10
-        if (points < 0) {
-            throw RuntimeException("积分不足！")
-        }
-    }
-
-    private companion object {
-        private var points = 100
+    @GetMapping("/up")
+    @Throws(InterruptedException::class)
+    fun up() {
+        Thread.sleep(400)
+        println("用户积分扣除成功！")
     }
 }
