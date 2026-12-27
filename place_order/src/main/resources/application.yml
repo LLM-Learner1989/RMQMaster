@@ -4,6 +4,13 @@ server:
 spring:
   application:
     name: place-order
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://172.16.9.130:3306/rabbitmq?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: punk
+    password: root
+
   cloud:
     nacos:
       discovery:
