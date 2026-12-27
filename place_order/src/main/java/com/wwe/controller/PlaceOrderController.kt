@@ -1,10 +1,9 @@
 package com.wwe.controller
 
-import com.wwe.client.BusinessServiceClient
-import com.wwe.client.CouponCardClient
 import com.wwe.client.ItemStockClient
 import com.wwe.client.OrderManagerClient
-import com.wwe.client.UserPointsClient
+import com.wwe.constant.MQConstant
+import org.springframework.amqp.rabbit.core.RabbitTemplate
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RestController
@@ -24,13 +23,7 @@ class PlaceOrderController {
     lateinit var orderManageClient: OrderManagerClient
 
     @Autowired
-    lateinit var couponClient: CouponCardClient
-
-    @Autowired
-    lateinit var userPointsClient: UserPointsClient
-
-    @Autowired
-    lateinit var businessClient: BusinessServiceClient
+    lateinit var rabbitTemplate: RabbitTemplate
 
     /**
      * 模拟用户下单操作
@@ -50,14 +43,18 @@ class PlaceOrderController {
         // ===============下面这三个服务不是必须的，上面的才是核心业务=======================
         //=================所以没必要同步响应，考虑异步，引入 MQ================================
 
-        // 3、调用优惠券服务，预扣除使用的优惠券
-        couponClient.coupon()
+//        // 3、调用优惠券服务，预扣除使用的优惠券
+//        couponClient.coupon()
+//
+//        // 4、调用用户积分服务，预扣除用户使用的积分
+//        userPointsClient.up()
+//
+//        // 5、调用商家服务，通知商家用户已下单
+//        businessClient.notifyBusiness()
 
-        // 4、调用用户积分服务，预扣除用户使用的积分
-        userPointsClient.up()
+        // 将同步方式修改为基于 MQ 的异步方式
+        rabbitTemplate.convertAndSend(MQConstant.PLACE_ORDER_EXCHANGE, "三个小鬼是否收到消息？")
 
-        // 5、调用商家服务，通知商家用户已下单
-        businessClient.notifyBusiness()
 
         println("place order cost time: ${System.currentTimeMillis() - start}")
 
