@@ -65,6 +65,7 @@ class PlaceOrderController {
 
         // 封装消息的全部信息
         val map = mutableMapOf<String, Any>()
+        map["id"] = id
         map["message"] = userAndOrderInfo
         map["exchange"] = MQConstant.PLACE_ORDER_EXCHANGE
         map["routingKey"] = ""
