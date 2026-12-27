@@ -69,6 +69,7 @@ class PlaceOrderController {
         map["message"] = userAndOrderInfo
         map["exchange"] = MQConstant.PLACE_ORDER_EXCHANGE
         map["routingKey"] = ""
+        map["sendTime"] = Date(System.currentTimeMillis())
 
         // 将id标识和消息存储到全局缓存中
         GlobalCache.set(id, map)
