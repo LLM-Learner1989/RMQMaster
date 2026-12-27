@@ -11,11 +11,14 @@ import org.springframework.web.bind.annotation.RestController
 class ItemStockController {
 
     @GetMapping("/decr")
+    @Throws(InterruptedException::class)
     fun decr() {
+        Thread.sleep(400)
         stock--
         if (stock < 0) {
             throw RuntimeException("商品库存不足！")
         }
+        println("扣减库存成功，当前库存：$stock")
     }
 
     private companion object {
