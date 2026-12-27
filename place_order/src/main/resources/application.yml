@@ -14,3 +14,5 @@ spring:
     username: punk
     password: rot
     virtual-host: rabbitmq
+    publisher-confirm-type: correlated
+    publisher-returns: true
