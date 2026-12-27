@@ -7,7 +7,9 @@ import org.springframework.web.bind.annotation.RestController
 class BusinessServiceController {
 
     @GetMapping("/notify")
+    @Throws(InterruptedException::class)
     fun notify() {
-        println("已通知商家：用户下单成功！")
+        Thread.sleep(400)
+        println("通知商家成功！")
     }
 }
