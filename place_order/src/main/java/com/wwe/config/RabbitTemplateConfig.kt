@@ -1,0 +1,49 @@
+package com.wwe.config
+
+import org.springframework.amqp.rabbit.connection.ConnectionFactory
+import org.springframework.amqp.rabbit.core.RabbitTemplate
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Configuration
+
+/**
+ * @description 自定义 RabbitTemplate，设置 confirm 与 return 回调，
+ * 保证生产者消息投递的可靠性
+ */
+@Configuration
+class RabbitTemplateConfig {
+
+    /**
+     * 覆盖 Spring Boot 自动装配的 RabbitTemplate。
+     * 配合 application.yml 中的 publisher-confirm-type: correlated 与 publisher-returns: true 使用。
+     */
+    @Bean
+    fun rabbitTemplate(connectionFactory: ConnectionFactory): RabbitTemplate {
+        //1、new出RabbitTemplate对象
+        val rabbitTemplate = RabbitTemplate()
+
+        //2、将connectionFactory设置到RabbitTemplate对象中
+        rabbitTemplate.setConnectionFactory(connectionFactory)
+
+        //3、设置confirm回调：Broker 收到（确认）消息后回调，ack=true 表示消息已成功到达交换机
+        rabbitTemplate.setConfirmCallback { correlationData, ack, cause ->
+            if (ack) {
+                println("confirm 回调：消息成功到达交换机, correlationData=$correlationData")
+            } else {
+                println("confirm 回调：消息未到达交换机, cause=$cause, correlationData=$correlationData")
+            }
+        }
+
+        //4、设置return回调：消息无法路由到任何队列时被 Broker 退回给生产者
+        //   mandatory=true 是退回的前提，否则无法路由的消息会被 Broker 静默丢弃
+        rabbitTemplate.setMandatory(true)
+        rabbitTemplate.setReturnsCallback { returned ->
+            println(
+                "return 回调：消息被退回, exchange=${returned.exchange}, routingKey=${returned.routingKey}, " +
+                        "replyCode=${returned.replyCode}, replyText=${returned.replyText}, message=${returned.message}"
+            )
+        }
+
+        //5、返回RabbitTemplate对象
+        return rabbitTemplate
+    }
+}
