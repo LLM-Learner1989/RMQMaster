@@ -48,8 +48,8 @@ class RabbitTemplateConfig {
         //   mandatory=true 是退回的前提，否则无法路由的消息会被 Broker 静默丢弃
         rabbitTemplate.setMandatory(true)
         rabbitTemplate.setReturnsCallback { returned ->
-            println(
-                "return 回调：消息被退回, exchange=${returned.exchange}, routingKey=${returned.routingKey}, " +
+            log.error(
+                "return 回调：消息被退回, 未路由到队列，exchange=${returned.exchange}, routingKey=${returned.routingKey}, " +
                         "replyCode=${returned.replyCode}, replyText=${returned.replyText}, message=${returned.message}"
             )
         }
