@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RestController
 @RestController
 class OrderManageController {
 
-    @GetMapping("create")
+    @GetMapping("/create")
     @Throws(InterruptedException::class)
     fun create() {
         Thread.sleep(400)
