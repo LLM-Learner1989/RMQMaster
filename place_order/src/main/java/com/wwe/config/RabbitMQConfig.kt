@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 
 @Configuration
-open class RabbitMQConfig {
+class RabbitMQConfig {
 
     /**
      * 由 Spring 容器在启动时自动向 Broker 注册。

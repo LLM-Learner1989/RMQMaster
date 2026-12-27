@@ -53,7 +53,7 @@ class PlaceOrderController {
 //        businessClient.notifyBusiness()
 
         // 将同步方式修改为基于 MQ 的异步方式
-        rabbitTemplate.convertAndSend(MQConstant.PLACE_ORDER_EXCHANGE, "三个小鬼是否收到消息？")
+        rabbitTemplate.convertAndSend(MQConstant.PLACE_ORDER_EXCHANGE, "", "三个小鬼是否收到消息？")
 
 
         println("place order cost time: ${System.currentTimeMillis() - start}")
