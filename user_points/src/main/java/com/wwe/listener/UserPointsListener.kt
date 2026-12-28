@@ -23,7 +23,6 @@ class UserPointsListener {
      * - Message message：原始消息对象，可拿到 messageProperties
      */
     @RabbitListener(queues = [MQConstant.USER_POINTS_QUEUE])
-    @Throws(InterruptedException::class)
     fun consume(msg: String, channel: Channel, message: Message) {
         // 幂等判断 + 扣积分（带事务）
         service.consume(message)
