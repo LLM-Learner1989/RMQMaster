@@ -11,3 +11,12 @@ interface ResendMapper {
     @Insert("insert into resend (id, message, exchange, routing_key, send_time) values (#{id}, #{message}, #{exchange}, #{routingKey}, #{sendTime})")
     fun save(map: Map<String, Any>)
 }
+
+// is_send 和 send_count 字段，
+// 它们是「运行过程中才需要维护」的状态，而不是「首次落库时需要写的业务数据」。
+
+// 为什么不放进 insert？ 因为：
+// 1. is_send 首次必然是 0，让数据库默认值保证，不会漏
+// 2. send_count 首次必然是 0，让数据库默认值保证，不会漏
+// 3. 如果塞进 map，每次调用 save 都要记得塞，
+// 漏了就报 Column 'xxx' cannot be null（你上次 send_time 就是这么炸的）
