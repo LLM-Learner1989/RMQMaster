@@ -39,7 +39,7 @@ class UserPointsServiceImpl : UserPointsService {
         } catch (e: InterruptedException) {
             e.printStackTrace()
         }
-        println("扣除用户积分成功！！！")
+        log.info("扣除用户积分成功！！！")
     }
 
     companion object {
