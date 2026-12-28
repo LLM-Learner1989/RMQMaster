@@ -34,7 +34,6 @@ class UserPointsServiceImpl : UserPointsService {
         mapper.save(id.orEmpty())
 
         //4、执行消费逻辑
-        // 预扣除用户积分
         try {
             Thread.sleep(400)
         } catch (e: InterruptedException) {
