@@ -35,6 +35,7 @@ class RabbitTemplateConfig {
         rabbitTemplate.setConfirmCallback { correlationData, ack, cause ->
             if (ack) {
                 log.info("confirm 回调：消息成功到达交换机, correlationData=$correlationData")
+                log.info("从缓存中移除消息, id=${correlationData?.id}")
                 GlobalCache.remove(correlationData?.id.orEmpty())
             } else {
                 log.error("confirm 回调：消息未到达交换机, cause=$cause, correlationData=$correlationData")
