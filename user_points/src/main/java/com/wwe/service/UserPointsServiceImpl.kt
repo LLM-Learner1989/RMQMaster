@@ -19,6 +19,7 @@ class UserPointsServiceImpl : UserPointsService {
         //val id = message.messageProperties.correlationId
 
         val id = message.messageProperties.headers[ID_NAME] as String?
+        log.info("消息 id: $id")
 
         //1、查询幂等表是否存在当前消息标识
         val count = mapper.findById(id.orEmpty())
