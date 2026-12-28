@@ -58,7 +58,8 @@ class PlaceOrderController {
         // 将之前的同步方式注释
         /*...*/
 
-        val userAndOrderInfo = "三个小鬼是否收到消息？"
+        // 定义一条消息
+        val message = "三个小鬼是否收到消息？"
 
         // 声明当前消息的id标识
         val id = UUID.randomUUID().toString()
@@ -66,7 +67,7 @@ class PlaceOrderController {
         // 封装消息的全部信息
         val map = mutableMapOf<String, Any>()
         map["id"] = id
-        map["message"] = userAndOrderInfo
+        map["message"] = message
         map["exchange"] = MQConstant.PLACE_ORDER_EXCHANGE
         map["routingKey"] = ""
         map["sendTime"] = Date(System.currentTimeMillis())
@@ -76,7 +77,7 @@ class PlaceOrderController {
 
         // 将同步方式修改为基于 RabbitMQ 的异步方式
         // 这里的 "" 不是"路由键有意义"，而是API 的位置参数占位符。fanout 忽略它，但你不能省略它——省略会导致消息被误投到 RabbitMQ 的默认交换机，静默丢失。
-        rabbitTemplate.convertAndSend(MQConstant.PLACE_ORDER_EXCHANGE, "", userAndOrderInfo, CorrelationData(id))
+        rabbitTemplate.convertAndSend(MQConstant.PLACE_ORDER_EXCHANGE, "", message, CorrelationData(id))
 
         println("place order cost time: ${System.currentTimeMillis() - start}")
 
