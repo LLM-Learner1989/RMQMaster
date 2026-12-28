@@ -17,6 +17,6 @@ class UserPointsController {
     }
 
     companion object {
-        private val log = LoggerFactory.getLogger(UserPointsServiceImpl::class.java)
+        private val log = LoggerFactory.getLogger(UserPointsController::class.java)
     }
 }
