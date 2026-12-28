@@ -1,15 +1,19 @@
 package com.wwe.controller
 
+import org.slf4j.LoggerFactory
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RestController
+import kotlin.jvm.java
 
 @RestController
 class CouponCardController {
 
     @GetMapping("/coupon")
-    @Throws(InterruptedException::class)
     fun coupon() {
-        Thread.sleep(400)
-        println("优惠券扣除成功！")
+        log.info("coupon-card service is alive!")
+    }
+
+    companion object {
+        private val log = LoggerFactory.getLogger(CouponCardController::class.java)
     }
 }

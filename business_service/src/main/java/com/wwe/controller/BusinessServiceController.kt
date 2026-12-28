@@ -9,7 +9,6 @@ import kotlin.jvm.java
 class BusinessServiceController {
 
     @GetMapping("/notify")
-    @Throws(InterruptedException::class)
     fun notifyMerchant() {
         log.info("business-service is alive!")
     }
