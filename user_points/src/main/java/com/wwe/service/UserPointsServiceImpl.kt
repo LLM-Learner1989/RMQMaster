@@ -15,12 +15,13 @@ class UserPointsServiceImpl : UserPointsService {
 
     @Transactional
     override fun consume(message: Message) {
-        val id = message.messageProperties.correlationId
+        // 真正到了消费者手里，你在 messageProperties.correlationId 取到的是 null
+        //val id = message.messageProperties.correlationId
 
-        id ?: return
+        val id = message.messageProperties.headers[ID_NAME] as String?
 
         //1、查询幂等表是否存在当前消息标识
-        val count = mapper.findById(id)
+        val count = mapper.findById(id.orEmpty())
 
         //2、如果存在，直接 return 结束
         if (count == 1) {
@@ -29,7 +30,7 @@ class UserPointsServiceImpl : UserPointsService {
         }
 
         //3、如果不存在，插入消息标识到幂等表
-        mapper.save(id)
+        mapper.save(id.orEmpty())
 
         //4、执行消费逻辑
         // 预扣除用户积分
@@ -43,5 +44,6 @@ class UserPointsServiceImpl : UserPointsService {
 
     companion object {
         private val log = LoggerFactory.getLogger(UserPointsServiceImpl::class.java)
+        private const val ID_NAME = "spring_returned_message_correlation"
     }
 }
