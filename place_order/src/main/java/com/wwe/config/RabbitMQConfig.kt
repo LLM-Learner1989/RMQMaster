@@ -18,6 +18,8 @@ class RabbitMQConfig {
 
     /**
      * 声明队列
+     * durable（持久化）：Broker 重启后队列还在。
+     * 如果不加，RabbitMQ 重启队列就消失，里面的消息也全丢。这是生产环境必须的。
      */
     @Bean
     fun businessQueue(): Queue {
