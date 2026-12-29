@@ -1,6 +1,5 @@
 package com.wwe.listener
 
-import com.alibaba.nacos.api.cmdb.pojo.PreservedEntityTypes
 import com.rabbitmq.client.Channel
 import com.wwe.constant.MQConstant
 import com.wwe.service.TbOrderService
