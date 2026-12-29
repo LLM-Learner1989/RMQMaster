@@ -32,8 +32,9 @@ class TbOrderServiceImpl : TbOrderService {
         TransactionSynchronizationManager.registerSynchronization(object : TransactionSynchronization {
             override fun afterCommit() {
                 rabbitTemplate.convertAndSend(MQConstant.ORDER_EXCHANGE, "", id) { message ->
-                    // 消息级 TTL：单位是毫秒。调试用 15 秒，生产可改 15 分钟（900000ms）。
-                    message.messageProperties.expiration = ORDER_TTL_MS
+                    // 消息级 TTL：单位是毫秒。调试用 30 秒，生产可改 15 分钟（900000ms）。
+                    // expiration 属性本身要的是字符串，这里把数值常量转成字符串
+                    message.messageProperties.expiration = ORDER_TTL_MS.toString()
                     message
                 }
                 log.info("订单 {} 创建成功，延迟取消消息已发送（{}秒未支付将自动取消）", id, ORDER_TTL_MS / 1000)
@@ -77,10 +78,10 @@ class TbOrderServiceImpl : TbOrderService {
 
         /**
          * 订单延迟取消的 TTL（毫秒）。
-         * - 调试阶段：15000 = 30 秒（快速验证保护分支）
-         * - 生产阶段：900000 = 15 分钟（贴近真实电商超时时长）
-         * 注意：RabbitMQ expiration 单位是毫秒，不是秒。
+         * - 调试阶段：30_000 = 30 秒（快速验证保护分支）
+         * - 生产阶段：900_000 = 15 分钟（贴近真实电商超时时长）
+         * 注意：RabbitMQ expiration 单位是毫秒，不是秒；expiration 属性本身要的是字符串。
          */
-        private const val ORDER_TTL_MS = "30000"
+        private const val ORDER_TTL_MS = 30_000
     }
 }
