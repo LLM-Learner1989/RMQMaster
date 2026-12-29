@@ -33,13 +33,18 @@ class RabbitTemplateConfig {
 
         //3、设置confirm回调：Broker 收到（确认）消息后回调，ack=true 表示消息已成功到达交换机
         rabbitTemplate.setConfirmCallback { correlationData, ack, cause ->
+            val id = correlationData?.id.orEmpty()
             if (ack) {
-                log.info("confirm 回调：消息成功到达交换机, correlationData=$correlationData")
-                log.info("从缓存中移除消息, id=${correlationData?.id}")
-                GlobalCache.remove(correlationData?.id.orEmpty())
+                log.info("confirm 回调：消息成功到达交换机, id=$id")
+                // 首次发送场景：清内存缓存
+                GlobalCache.remove(id)
+                // 重发场景：标记 resend 表为成功（幂等，对不在表中的消息 update 0 行，无副作用）
+                runCatching { resendMapper.markSuccess(id) }
+                    .onFailure { log.error("标记 resend 成功失败, id=$id", it) }
             } else {
-                log.error("confirm 回调：消息未到达交换机, cause=$cause, correlationData=$correlationData")
-                val map = GlobalCache.get(correlationData?.id.orEmpty()) as? MutableMap<String, Any>
+                log.error("confirm 回调：消息未到达交换机, cause=$cause, id=$id")
+                // 首次发送失败：从缓存取消息体落库，等待定时任务重发
+                val map = GlobalCache.get(id) as? MutableMap<String, Any>
                     ?: return@setConfirmCallback
                 resendMapper.save(map)
             }
