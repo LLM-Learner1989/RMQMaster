@@ -4,6 +4,13 @@ server:
 spring:
   application:
     name: order-manager
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://172.16.9.130:3306/rabbitmq?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: punk
+    password: rot
+
   cloud:
     nacos:
       discovery:
