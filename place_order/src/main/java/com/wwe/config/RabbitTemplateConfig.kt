@@ -38,7 +38,9 @@ class RabbitTemplateConfig {
                 log.info("confirm 回调：消息成功到达交换机, id=$id")
                 // 首次发送场景：清内存缓存
                 GlobalCache.remove(id)
+
                 // 重发场景：标记 resend 表为成功（幂等，对不在表中的消息 update 0 行，无副作用）
+                // 没落 resend 表，对数据库 update 0 行，无副作用，runCatching 就是兜底这个的
                 runCatching { resendMapper.markSuccess(id) }
                     .onFailure { log.error("标记 resend 成功失败, id=$id", it) }
             } else {
