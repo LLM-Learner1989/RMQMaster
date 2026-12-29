@@ -10,7 +10,7 @@ Entry Point: http://localhost/po
 
 - `resend`：待重发的消息表，记录所有待重发的消息
 - `tb_order`：订单表，记录所有订单业务数据
-- `user_points_idempotent`：用户积分服务幂等表 Mapper，用于消费端避免重复消费
+- `user_points_idempotent`：用户积分服务幂等表，用于消费端避免重复消费
 
 ### DDL
 
