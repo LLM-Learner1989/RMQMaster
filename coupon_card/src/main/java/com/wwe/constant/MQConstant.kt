@@ -8,4 +8,6 @@ object MQConstant {
     const val COUPON_QUEUE = "coupon_queue"
     const val USER_POINTS_QUEUE = "user_points_queue"
     const val BUSINESS_QUEUE = "business_queue"
+
+    const val MESSAGE_KEY = "spring_returned_message_correlation"
 }
