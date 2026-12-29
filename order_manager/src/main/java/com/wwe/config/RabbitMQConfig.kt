@@ -20,7 +20,10 @@ class RabbitMQConfig {
 
     @Bean
     fun orderQueue(): Queue {
-        return QueueBuilder.durable(MQConstant.ORDER_QUEUE).deadLetterExchange(MQConstant.DEAD_EXCHANGE).build()
+        return QueueBuilder.durable(MQConstant.ORDER_QUEUE)
+            .deadLetterExchange(MQConstant.DEAD_EXCHANGE)
+            //.withArgument("x-message-ttl", 15000) # 如果所有订单消息都是 15 秒，更简洁的做法是在队列上设
+            .build()
     }
 
     @Bean
