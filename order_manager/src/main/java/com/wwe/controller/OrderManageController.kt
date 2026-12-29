@@ -1,19 +1,29 @@
 package com.wwe.controller
 
+import com.wwe.service.TbOrderService
+import org.slf4j.LoggerFactory
+import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RestController
+import kotlin.jvm.java
 
 /**
- * @author zjw
- * @description
+ * @author punk
+ * @description 订单管理控制器
  */
 @RestController
 class OrderManageController {
 
+    @Autowired
+    lateinit var service: TbOrderService
+
     @GetMapping("/create")
-    @Throws(InterruptedException::class)
     fun create() {
-        Thread.sleep(400)
-        println("创建订单成功！")
+        service.save()
+        log.info("create order success!")
+    }
+
+    companion object {
+        private val log = LoggerFactory.getLogger(OrderManageController::class.java)
     }
 }
