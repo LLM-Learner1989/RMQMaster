@@ -32,12 +32,11 @@ class TbOrderServiceImpl : TbOrderService {
         TransactionSynchronizationManager.registerSynchronization(object : TransactionSynchronization {
             override fun afterCommit() {
                 rabbitTemplate.convertAndSend(MQConstant.ORDER_EXCHANGE, "", id) { message ->
-                    // 设置消息的生存时间为15s
-                    // 如果将来不同订单需要不同的超时时间（比如普通订单 15 分钟、秒杀订单 30 秒），就这么干
-                    message.messageProperties.expiration = "15000000" // 消息级 TTL
+                    // 消息级 TTL：单位是毫秒。调试用 15 秒，生产可改 15 分钟（900000ms）。
+                    message.messageProperties.expiration = ORDER_TTL_MS
                     message
                 }
-                log.info("订单 {} 创建成功，延迟取消消息已发送（15s 未支付将自动取消）", id)
+                log.info("订单 {} 创建成功，延迟取消消息已发送（{}秒未支付将自动取消）", id, ORDER_TTL_MS / 1000)
             }
         })
     }
@@ -75,5 +74,13 @@ class TbOrderServiceImpl : TbOrderService {
 
     companion object {
         private val log = LoggerFactory.getLogger(TbOrderServiceImpl::class.java)
+
+        /**
+         * 订单延迟取消的 TTL（毫秒）。
+         * - 调试阶段：15000 = 30 秒（快速验证保护分支）
+         * - 生产阶段：900000 = 15 分钟（贴近真实电商超时时长）
+         * 注意：RabbitMQ expiration 单位是毫秒，不是秒。
+         */
+        private const val ORDER_TTL_MS = "30000"
     }
 }
