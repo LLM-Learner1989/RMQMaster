@@ -2,6 +2,8 @@ package com.wwe.mapper
 
 import org.apache.ibatis.annotations.Insert
 import org.apache.ibatis.annotations.Param
+import org.apache.ibatis.annotations.Select
+import org.apache.ibatis.annotations.Update
 
 interface TbOrderMapper {
 
@@ -10,4 +12,17 @@ interface TbOrderMapper {
      */
     @Insert("insert into tb_order (id) values (#{id})")
     fun save(@Param("id") id: String)
+
+    /**
+     * 带行锁查询订单状态。
+     * for update：在事务内给该行加排他锁，防止「查状态」和「改状态」之间被并发支付插队。
+     */
+    @Select("select order_state from tb_order where id = #{id} for update")
+    fun getOrderStateById(@Param("id") id: String): Int?
+
+    /**
+     * 更新订单状态。orderState：0-待支付，1-已支付，2-待发货，3-已发货，-1-已取消
+     */
+    @Update("update order_state set order_state = #{orderState} where id = #{id}")
+    fun updateOrderStateById(@Param("orderState") orderState: Int, @Param("id") id: String)
 }

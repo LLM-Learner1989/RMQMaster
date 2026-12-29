@@ -2,11 +2,12 @@ package com.wwe.service
 
 import com.wwe.constant.MQConstant
 import com.wwe.mapper.TbOrderMapper
+import org.slf4j.LoggerFactory
 import org.springframework.amqp.rabbit.core.RabbitTemplate
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import java.util.UUID
+import java.util.*
 
 @Service
 class TbOrderServiceImpl : TbOrderService {
@@ -30,5 +31,14 @@ class TbOrderServiceImpl : TbOrderService {
             message.messageProperties.expiration = "15000" // 消息级 TTL
             message
         }
+    }
+
+    @Transactional
+    override fun delayCancel(id: String) {
+
+    }
+
+    companion object {
+        private val log = LoggerFactory.getLogger(TbOrderServiceImpl::class.java)
     }
 }
