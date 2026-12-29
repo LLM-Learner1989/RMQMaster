@@ -1,0 +1,30 @@
+package com.wwe.config
+
+import com.wwe.constant.MQConstant
+import org.springframework.amqp.core.Binding
+import org.springframework.amqp.core.BindingBuilder
+import org.springframework.amqp.core.Exchange
+import org.springframework.amqp.core.ExchangeBuilder
+import org.springframework.amqp.core.Queue
+import org.springframework.amqp.core.QueueBuilder
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Configuration
+
+@Configuration
+class RabbitMQConfig {
+
+    @Bean
+    fun orderExchange(): Exchange {
+        return ExchangeBuilder.fanoutExchange(MQConstant.ORDER_EXCHANGE).build()
+    }
+
+    @Bean
+    fun orderQueue(): Queue {
+        return QueueBuilder.durable(MQConstant.ORDER_QUEUE).build()
+    }
+
+    @Bean
+    fun orderBinding(orderExchange: Exchange, orderQueue: Queue): Binding {
+        return BindingBuilder.bind(orderQueue).to(orderExchange).with("").noargs()
+    }
+}
