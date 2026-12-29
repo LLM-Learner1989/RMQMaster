@@ -4,7 +4,8 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * @author punk
- * @description 全局内存缓存工具类，基于静态 Map 实现，常用于在 confirm/return 回调中暂存消息关联数据
+ * @description GlobalCache 存在的唯一目的，就是"confirm 失败时兜底"。
+ * 一旦 confirm 成功，这份缓存就没有存在的意义了——留着就是内存泄漏
  */
 object GlobalCache {
 
