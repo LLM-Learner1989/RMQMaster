@@ -23,6 +23,17 @@ class OrderManageController {
         log.info("订单创建成功！")
     }
 
+    /**
+     * 模拟用户支付。
+     * example: 浏览器访问 http://localhost:82/pay?id=订单UUID
+     * 支付后订单状态=已支付(1)，15s 后死信取消时会检测到已支付而跳过。
+     */
+    @GetMapping("/pay")
+    fun pay(id: String) {
+        service.payOrder(id)
+        log.info("订单支付成功, id={}", id)
+    }
+
     companion object {
         private val log = LoggerFactory.getLogger(OrderManageController::class.java)
     }
