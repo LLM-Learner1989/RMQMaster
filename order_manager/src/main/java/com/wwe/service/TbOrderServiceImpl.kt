@@ -23,7 +23,7 @@ class TbOrderServiceImpl : TbOrderService {
     @Transactional
     override fun save() {
         val id = UUID.randomUUID().toString()
-        mapper.save(id)
+        mapper.save(id) // 订单落库
 
         // MQ 发送移到事务提交后执行：
         // 若在事务内直接发送，一旦本地事务回滚（后续代码抛异常），订单没建成但消息已进 MQ，
