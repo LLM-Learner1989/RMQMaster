@@ -77,7 +77,7 @@ class PlaceOrderController {
         map["routingKey"] = ""
         map["sendTime"] = Date(System.currentTimeMillis())
 
-        // 将id标识和消息存储到全局缓存中
+        // 存一份：万一等下失败了，我得知道该重发什么消息
         GlobalCache.set(id, map)
 
         // 基于 RabbitMQ 的异步方式，发送消息到绑定的服务队列中
