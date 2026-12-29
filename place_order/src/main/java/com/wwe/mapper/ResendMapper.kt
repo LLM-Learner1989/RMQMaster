@@ -1,6 +1,9 @@
 package com.wwe.mapper
 
 import org.apache.ibatis.annotations.Insert
+import org.apache.ibatis.annotations.Param
+import org.apache.ibatis.annotations.Select
+import org.apache.ibatis.annotations.Update
 
 interface ResendMapper {
 
@@ -10,6 +13,24 @@ interface ResendMapper {
      */
     @Insert("insert into resend (id, message, exchange, routing_key, send_time) values (#{id}, #{message}, #{exchange}, #{routingKey}, #{sendTime})")
     fun save(map: Map<String, Any>)
+
+    /**
+     * 扫描待重发消息：is_send=0（未成功）且 send_count<3（未超限），按时间升序，最多 100 条。
+     */
+    @Select("select id, message, exchange, routing_key, send_time from resend where is_send = 0 and send_count < 3 order by send_time asc limit 100")
+    fun findRetryList(): List<Map<String, Any>>
+
+    /**
+     * 标记发送成功：confirm 回调 ack=true 后调用（幂等，对不在表中的消息 update 0 行，无副作用）。
+     */
+    @Update("update resend set is_send = 1 where id = #{id}")
+    fun markSuccess(@Param("id") id: String)
+
+    /**
+     * 递增发送次数：重发失败时调用，达到 3 次后不再被 findRetryList 扫描（避免无限重发）。
+     */
+    @Update("update resend set send_count = send_count + 1 where id = #{id}")
+    fun incrementSendCount(@Param("id") id: String)
 }
 
 // is_send 和 send_count 字段，
