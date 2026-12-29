@@ -34,7 +34,7 @@ class TbOrderServiceImpl : TbOrderService {
                 rabbitTemplate.convertAndSend(MQConstant.ORDER_EXCHANGE, "", id) { message ->
                     // 设置消息的生存时间为15s
                     // 如果将来不同订单需要不同的超时时间（比如普通订单 15 分钟、秒杀订单 30 秒），就这么干
-                    message.messageProperties.expiration = "15000" // 消息级 TTL
+                    message.messageProperties.expiration = "15000000" // 消息级 TTL
                     message
                 }
                 log.info("订单 {} 创建成功，延迟取消消息已发送（15s 未支付将自动取消）", id)
