@@ -23,6 +23,6 @@ interface TbOrderMapper {
     /**
      * 更新订单状态。orderState：0-待支付，1-已支付，2-待发货，3-已发货，-1-已取消
      */
-    @Update("update order_state set order_state = #{orderState} where id = #{id}")
+    @Update("update tb_order set order_state = #{orderState} where id = #{id}")
     fun updateOrderStateById(@Param("orderState") orderState: Int, @Param("id") id: String)
 }
