@@ -59,7 +59,7 @@ class TbOrderServiceImpl : TbOrderService {
 
     @Transactional
     override fun payOrder(id: String) {
-        // for update 行锁：与 delayCancel 并发时，保证「查状态→改状态」不被插队
+        // for update 行锁：与 cancelOrder 并发时，保证「查状态→改状态」不被插队
         val orderState = mapper.getOrderStateById(id) ?: run {
             log.warn("支付失败：订单 {} 不存在", id)
             return
