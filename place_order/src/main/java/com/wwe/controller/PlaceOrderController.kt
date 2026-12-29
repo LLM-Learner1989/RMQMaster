@@ -73,6 +73,7 @@ class PlaceOrderController {
         val map = mutableMapOf<String, Any>()
 
         // resend 表中的字段：id, message, exchange, routing_key, send_time
+        // map 的 key 必须和 SQL 占位符 #{} 一致（都是驼峰）
         map["id"] = id
         map["message"] = payload
         map["exchange"] = MQConstant.PLACE_ORDER_EXCHANGE
