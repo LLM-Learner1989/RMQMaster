@@ -17,7 +17,11 @@ class OrderManageController {
     @Autowired
     lateinit var service: TbOrderService
 
-    @GetMapping("/create")
+    /**
+     * 创建订单。
+     * example: 浏览器访问 http://localhost:82/create
+     */
+       @GetMapping("/create")
     fun create() {
         service.createOrder()
         log.info("订单创建成功！")
