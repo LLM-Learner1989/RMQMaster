@@ -5,29 +5,35 @@ import com.wwe.constant.MQConstant
 import org.springframework.amqp.core.Message
 import org.springframework.amqp.rabbit.annotation.RabbitListener
 import org.springframework.stereotype.Component
+import java.util.concurrent.ConcurrentHashMap
 
 @Component
 class BusinessServiceListener {
 
-    /**
-     * 监听 boot-queue 队列。
-     *
-     * 三个参数分别是：
-     * - String msg：消息体（Spring 自动反序列化）
-     * - Channel channel：当前 AMQP 通道，用于手动 ACK
-     * - Message message：原始消息对象，可拿到 messageProperties
-     */
-    @RabbitListener(queues = [MQConstant.BUSINESS_QUEUE])
-    @Throws(InterruptedException::class)
-    fun consume(msg: String, channel: Channel, message: Message) {
-        Thread.sleep(400)
-        println("监听到通知商家成功：$msg")
-        val correlationId = message.messageProperties.correlationId
-        println("监听到唯一标识为：$correlationId")
+    // 内存幂等表：防止进程内重复消费。生产环境应替换为 DB 幂等表（重启不丢）。
+    private val processedIds = ConcurrentHashMap.newKeySet<String>()
 
-        // 手动 ACK：处理完成后告诉 RabbitMQ 可以删除这条消息了
-        // deliveryTag 来自原始消息的 deliveryTag（Spring 已封装到 properties）
-        // 这行代码的作用就是 "这条消息我已经处理完了，RabbitMQ 你可以删掉了"。
-        channel.basicAck(message.messageProperties.deliveryTag, false)
+    @RabbitListener(queues = [MQConstant.BUSINESS_QUEUE])
+    fun consume(msg: String, channel: Channel, message: Message) {
+        val tag = message.messageProperties.deliveryTag
+        // correlationId 在消费端取不到，要从 header 的 spring_returned_message_correlation 取
+        val id = message.messageProperties.headers[MQConstant.MESSAGE_KEY] as String?
+        try {
+            // 幂等判断：已处理过则直接 ACK 跳过
+            if (id != null && !processedIds.add(id)) {
+                println("商家通知消息已消费，跳过: $id")
+                channel.basicAck(tag, false)
+                return
+            }
+
+            Thread.sleep(400)
+            println("监听到通知商家成功：$msg, 唯一标识=$id")
+            channel.basicAck(tag, false)
+        } catch (e: Exception) {
+            // 失败：回滚幂等标记，允许下次重试
+            if (id != null) processedIds.remove(id)
+            println("商家通知消费失败: ${e.message}，消息不重新入队")
+            channel.basicNack(tag, false, false)
+        }
     }
 }
