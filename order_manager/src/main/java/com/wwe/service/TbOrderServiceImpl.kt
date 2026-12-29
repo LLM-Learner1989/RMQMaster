@@ -27,7 +27,7 @@ class TbOrderServiceImpl : TbOrderService {
 
         // MQ 发送移到事务提交后执行：
         // 若在事务内直接发送，一旦本地事务回滚（后续代码抛异常），订单没建成但消息已进 MQ，
-        // 15 秒后延迟取消会对着一条不存在的订单执行 update——语义错乱。
+        // 30 秒后延迟取消会对着一条不存在的订单执行 update——语义错乱。
         // afterCommit 保证：只有订单真正落库成功，才发延迟消息。
         TransactionSynchronizationManager.registerSynchronization(object : TransactionSynchronization {
             override fun afterCommit() {
