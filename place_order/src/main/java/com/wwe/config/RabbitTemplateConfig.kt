@@ -53,7 +53,7 @@ class RabbitTemplateConfig {
         }
 
         //4、设置return回调：消息无法路由到任何队列时被 Broker 退回给生产者
-        //   mandatory=true ->>> 告诉 Broker："这条消息如果路由不到任何队列，请把它退回来给我，而不是悄悄丢掉。"
+        // mandatory=true ->>> 告诉 Broker："这条消息如果路由不到任何队列，请把它退回来给我，而不是悄悄丢掉。"
         rabbitTemplate.setMandatory(true)
         rabbitTemplate.setReturnsCallback { returned ->
             log.error(
