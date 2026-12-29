@@ -35,7 +35,17 @@ class TbOrderServiceImpl : TbOrderService {
 
     @Transactional
     override fun delayCancel(id: String) {
+        /**
+         * orderState：0-待支付，1-已支付，2-待发货，3-已发货，-1-已取消
+         */
+        val orderState = mapper.getOrderStateById(id) ?: return
+        if (orderState == 1) {
+            log.info("订单 {} 已支付，不能取消", id)
+            return
+        }
 
+        log.info("订单 {} 未支付，修改订单状态为已取消", id)
+        mapper.updateOrderStateById(-1, id)
     }
 
     companion object {
