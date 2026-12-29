@@ -7,6 +7,8 @@ import org.springframework.amqp.rabbit.core.RabbitTemplate
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.support.TransactionSynchronization
+import org.springframework.transaction.support.TransactionSynchronizationManager
 import java.util.*
 
 @Service
@@ -23,14 +25,21 @@ class TbOrderServiceImpl : TbOrderService {
         val id = UUID.randomUUID().toString()
         mapper.save(id)
 
-        // 订单创建成功后，发送消息到 MQ, 监听支付结果
-        // 消息 15 秒内未被消费（即用户未支付）会过期，过期后作为死信转入死信队列，触发订单取消
-        rabbitTemplate.convertAndSend(MQConstant.ORDER_EXCHANGE, "", id) { message ->
-            // 设置消息的生存时间为15s
-            // 如果将来不同订单需要不同的超时时间（比如普通订单 15 分钟、秒杀订单 30 秒），就这么干
-            message.messageProperties.expiration = "15000" // 消息级 TTL
-            message
-        }
+        // MQ 发送移到事务提交后执行：
+        // 若在事务内直接发送，一旦本地事务回滚（后续代码抛异常），订单没建成但消息已进 MQ，
+        // 15 秒后延迟取消会对着一条不存在的订单执行 update——语义错乱。
+        // afterCommit 保证：只有订单真正落库成功，才发延迟消息。
+        TransactionSynchronizationManager.registerSynchronization(object : TransactionSynchronization {
+            override fun afterCommit() {
+                rabbitTemplate.convertAndSend(MQConstant.ORDER_EXCHANGE, "", id) { message ->
+                    // 设置消息的生存时间为15s
+                    // 如果将来不同订单需要不同的超时时间（比如普通订单 15 分钟、秒杀订单 30 秒），就这么干
+                    message.messageProperties.expiration = "15000" // 消息级 TTL
+                    message
+                }
+                log.info("订单 {} 创建成功，延迟取消消息已发送（15s 未支付将自动取消）", id)
+            }
+        })
     }
 
     @Transactional
@@ -46,6 +55,21 @@ class TbOrderServiceImpl : TbOrderService {
 
         log.info("订单 {} 未支付，修改订单状态为已取消", id)
         mapper.updateOrderStateById(-1, id)
+    }
+
+    @Transactional
+    override fun pay(id: String) {
+        // for update 行锁：与 delayCancel 并发时，保证「查状态→改状态」不被插队
+        val orderState = mapper.getOrderStateById(id) ?: run {
+            log.warn("支付失败：订单 {} 不存在", id)
+            return
+        }
+        if (orderState != 0) {
+            log.info("订单 {} 当前状态={}，非待支付，不能支付", id, orderState)
+            return
+        }
+        mapper.updateOrderStateById(1, id)
+        log.info("订单 {} 支付成功，状态改为已支付(1)，延迟取消将自动跳过", id)
     }
 
     companion object {
