@@ -9,6 +9,7 @@ import org.springframework.amqp.rabbit.core.RabbitTemplate
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RestController
+import com.fasterxml.jackson.databind.ObjectMapper
 import java.util.*
 
 /**
@@ -58,16 +59,20 @@ class PlaceOrderController {
         // 将之前的同步方式注释
         /*...*/
 
-        // 定义一条消息
-        val message = "三个小鬼是否收到消息？"
-
-        // 声明当前消息的id标识
+        // 消息体升级为结构化 JSON（生产标准）：消费者可解析业务字段，不再是无意义的裸字符串
         val id = UUID.randomUUID().toString()
+        val payload = ObjectMapper().writeValueAsString(
+            mapOf(
+                "orderId" to id,
+                "userId" to 1001,
+                "content" to "用户下单成功通知"
+            )
+        )
 
-        // 封装消息的全部信息
+        // 封装消息的全部信息（resend 落库用）
         val map = mutableMapOf<String, Any>()
         map["id"] = id
-        map["message"] = message
+        map["message"] = payload
         map["exchange"] = MQConstant.PLACE_ORDER_EXCHANGE
         map["routingKey"] = ""
         map["sendTime"] = Date(System.currentTimeMillis())
@@ -77,7 +82,7 @@ class PlaceOrderController {
 
         // 基于 RabbitMQ 的异步方式，发送消息到绑定的服务队列中
         // 这里的 "" 不是"路由键有意义"，而是API 的位置参数占位符。fanout 忽略它，但你不能省略它——省略会导致消息被误投到 RabbitMQ 的默认交换机，静默丢失。
-        rabbitTemplate.convertAndSend(MQConstant.PLACE_ORDER_EXCHANGE, "", message, CorrelationData(id))
+        rabbitTemplate.convertAndSend(MQConstant.PLACE_ORDER_EXCHANGE, "", payload, CorrelationData(id))
 
         println("place order cost time: ${System.currentTimeMillis() - start}")
 

@@ -25,3 +25,9 @@ spring:
     listener:
       simple:
         acknowledge-mode: manual  # 开启手动 ACK
+        prefetch: 10               # 每个 consumer 最多攒 10 条未 ACK，防单实例积压
+        concurrency: 3            # 3 个 consumer 竞争消费（work 模式，能者多劳）
+        retry:
+          enabled: true           # 消费端本地重试，防偶发抖动（如 DB 瞬断）丢消息
+          max-attempts: 3
+          initial-interval: 1000
