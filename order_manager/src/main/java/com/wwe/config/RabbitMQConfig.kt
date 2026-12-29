@@ -20,11 +20,26 @@ class RabbitMQConfig {
 
     @Bean
     fun orderQueue(): Queue {
-        return QueueBuilder.durable(MQConstant.ORDER_QUEUE).build()
+        return QueueBuilder.durable(MQConstant.ORDER_QUEUE).deadLetterExchange(MQConstant.DEAD_EXCHANGE).build()
+    }
+
+    @Bean
+    fun deadExchange(): Exchange {
+        return ExchangeBuilder.fanoutExchange(MQConstant.DEAD_EXCHANGE).build()
+    }
+
+    @Bean
+    fun deadQueue(): Queue {
+        return QueueBuilder.durable(MQConstant.DEAD_QUEUE).build()
     }
 
     @Bean
     fun orderBinding(orderExchange: Exchange, orderQueue: Queue): Binding {
         return BindingBuilder.bind(orderQueue).to(orderExchange).with("").noargs()
+    }
+
+    @Bean
+    fun deadBinding(deadQueue: Queue, deadExchange: Exchange): Binding {
+        return BindingBuilder.bind(deadQueue).to(deadExchange).with("").noargs()
     }
 }
