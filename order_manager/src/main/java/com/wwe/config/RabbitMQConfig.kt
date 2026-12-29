@@ -22,7 +22,7 @@ class RabbitMQConfig {
     fun orderQueue(): Queue {
         return QueueBuilder.durable(MQConstant.ORDER_QUEUE)
             .deadLetterExchange(MQConstant.DEAD_EXCHANGE)
-            //.withArgument("x-message-ttl", 15000) # 如果所有订单消息都是 15 秒，更简洁的做法是在队列上设
+            //.withArgument("x-message-ttl", 15000) # 如果所有订单消息都是 15 秒，更简洁的做法是在这里设置 TTL（队列级）
             .build()
     }
 
