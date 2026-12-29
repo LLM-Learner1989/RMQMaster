@@ -71,6 +71,8 @@ class PlaceOrderController {
 
         // 封装消息的全部信息（resend 落库用）
         val map = mutableMapOf<String, Any>()
+
+        // resend 表中的字段：id, message, exchange, routing_key, send_time
         map["id"] = id
         map["message"] = payload
         map["exchange"] = MQConstant.PLACE_ORDER_EXCHANGE
