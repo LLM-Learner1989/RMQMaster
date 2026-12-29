@@ -16,7 +16,7 @@ class DelayMessageListener {
 
     @RabbitListener(queues = [MQConstant.DEAD_QUEUE])
     fun consume(id: String, channel: Channel, message: Message) {
-        service.delayCancel(id)
+        service.cancelOrder(id)
 
         // 无论业务是否跳过，都要 ACK 消息，否则会重复消费
         // 手动 ACK：处理完成后告诉 RabbitMQ 可以删除这条消息了

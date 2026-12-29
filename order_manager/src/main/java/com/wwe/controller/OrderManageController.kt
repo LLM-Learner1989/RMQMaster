@@ -19,8 +19,8 @@ class OrderManageController {
 
     @GetMapping("/create")
     fun create() {
-        service.save()
-        log.info("create order success!")
+        service.createOrder()
+        log.info("订单创建成功！")
     }
 
     companion object {

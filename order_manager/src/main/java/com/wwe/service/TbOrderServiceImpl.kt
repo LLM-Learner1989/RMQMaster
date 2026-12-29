@@ -21,7 +21,7 @@ class TbOrderServiceImpl : TbOrderService {
     lateinit var rabbitTemplate: RabbitTemplate
 
     @Transactional
-    override fun save() {
+    override fun createOrder() {
         val id = UUID.randomUUID().toString()
         mapper.save(id) // 订单落库
 
@@ -43,7 +43,7 @@ class TbOrderServiceImpl : TbOrderService {
     }
 
     @Transactional
-    override fun delayCancel(id: String) {
+    override fun cancelOrder(id: String) {
         /**
          * orderState：0-待支付，1-已支付，2-待发货，3-已发货，-1-已取消
          */
@@ -58,7 +58,7 @@ class TbOrderServiceImpl : TbOrderService {
     }
 
     @Transactional
-    override fun pay(id: String) {
+    override fun payOrder(id: String) {
         // for update 行锁：与 delayCancel 并发时，保证「查状态→改状态」不被插队
         val orderState = mapper.getOrderStateById(id) ?: run {
             log.warn("支付失败：订单 {} 不存在", id)
