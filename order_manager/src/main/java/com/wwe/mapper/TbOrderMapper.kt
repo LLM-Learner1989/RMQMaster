@@ -5,6 +5,10 @@ import org.apache.ibatis.annotations.Param
 import org.apache.ibatis.annotations.Select
 import org.apache.ibatis.annotations.Update
 
+/**
+ * 「查状态→判断→改状态」跨了两条 SQL，而支付和延迟取消正好会在同一时刻撞上同一行；
+ * for update 配合 @Transactional 把这个三步操作锁成原子，是教科书式的悲观锁用法。
+ */
 interface TbOrderMapper {
 
     /**
