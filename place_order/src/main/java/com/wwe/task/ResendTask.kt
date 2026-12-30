@@ -42,6 +42,8 @@ class ResendTask {
             try {
                 val message = item["message"] as String
                 val exchange = item["exchange"] as String
+
+                // 存的时候对齐的是占位符，取的时候对齐的是列名——它们本就不该相同，现在这样写恰恰是正确的
                 val routingKey = item["routing_key"] as String
 
                 // 重发时带上 CorrelationData(id)，confirm 回调会据此 markSuccess
