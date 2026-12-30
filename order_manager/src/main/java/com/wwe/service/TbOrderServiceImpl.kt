@@ -63,6 +63,12 @@ class TbOrderServiceImpl : TbOrderService {
 
         log.info("订单 {} 未支付，修改订单状态为已取消", id)
         mapper.updateOrderStateById(-1, id)
+
+        // 真实生产里还会有：
+        //    stockService.release(order.itemId, order.count)      // 释放占用的库存
+        //    couponService.unlock(order.couponId)                 // 解锁被占用的优惠券
+        //    pointsService.rollback(order.userId, order.points)   // 回滚抵扣的积分
+        //    // 甚至还要发 MQ 通知其他下游服务「这单取消了」
     }
 
     @Transactional
