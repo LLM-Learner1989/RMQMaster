@@ -18,6 +18,11 @@ class RabbitMQConfig {
         return ExchangeBuilder.fanoutExchange(MQConstant.ORDER_EXCHANGE).build()
     }
 
+    /***
+     * x-queue-mode: lazy 让 order_queue 从"内存优先"变成"磁盘优先"。
+     * 你的 order_queue 是延迟队列，消息要在里面躺几十秒甚至几分钟，高峰会堆积几百万条——普通模式会把内存吃光，
+     * Lazy 模式让它们安全躺在磁盘上，TTL 过期照样转死信，互不影响。
+     */
     @Bean
     fun orderQueue(): Queue {
         return QueueBuilder.durable(MQConstant.ORDER_QUEUE)
