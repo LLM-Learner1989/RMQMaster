@@ -25,6 +25,7 @@ interface TbOrderMapper {
     fun getOrderStateById(@Param("id") id: String): Int?
 
     /**
+     * UPDATE 天生就自带排他锁，根本不需要也不应该再加，并且这把锁会一直持有到事务提交才释放。
      * 更新订单状态。orderState：0-待支付，1-已支付，2-待发货，3-已发货，-1-已取消
      */
     @Update("update tb_order set order_state = #{orderState} where id = #{id}")
