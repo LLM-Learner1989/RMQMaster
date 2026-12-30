@@ -25,6 +25,11 @@ class TbOrderServiceImpl : TbOrderService {
         val id = UUID.randomUUID().toString()
         mapper.save(id) // 订单落库
 
+        /**
+         * 为什么要发消息？
+         * 这条消息不是为支付服务的，是为「不支付」服务的——它是电商里兜底僵尸订单的标准武器。
+         */
+
         // MQ 发送移到事务提交后执行：
         // 若在事务内直接发送，一旦本地事务回滚（后续代码抛异常），订单没建成但消息已进 MQ，
         // 30 秒后延迟取消会对着一条不存在的订单执行 update——语义错乱。
