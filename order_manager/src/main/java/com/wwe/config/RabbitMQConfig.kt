@@ -28,7 +28,7 @@ class RabbitMQConfig {
         return QueueBuilder.durable(MQConstant.ORDER_QUEUE)
             .deadLetterExchange(MQConstant.DEAD_EXCHANGE)
             //.withArgument("x-message-ttl", 15000) # 如果所有订单消息都是 15 秒，更简洁的做法是在这里设置 TTL（队列级）
-            .withArgument("x-queue-mode", "lazy") // LazyQueue：消息直接落磁盘，防海量堆积爆内存
+            .withArgument(MQConstant.QUEUE_MODEL_KEY, "lazy") // LazyQueue：消息直接落磁盘，防海量堆积爆内存
             .build()
     }
 

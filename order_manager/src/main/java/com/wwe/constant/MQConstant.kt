@@ -7,4 +7,6 @@ internal object MQConstant {
 
     const val DEAD_EXCHANGE = "dead_exchange"
     const val DEAD_QUEUE = "dead_queue"
+
+    const val QUEUE_MODEL_KEY = "x-queue-mode"
 }
