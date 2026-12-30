@@ -25,6 +25,7 @@ spring:
     listener:
       simple:
         acknowledge-mode: manual  # 开启手动 ACK
+        default-requeue-rejected: false  # 重试耗尽后不重新入队直接丢弃，防毒丸死循环
         prefetch: 10               # 每个 consumer 最多攒 10 条未 ACK
         concurrency: 3            # 3 个 consumer 竞争消费死信队列
         retry:
