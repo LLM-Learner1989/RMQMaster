@@ -31,6 +31,9 @@ class TbOrderServiceImpl : TbOrderService {
         // afterCommit 保证：只有订单真正落库成功，才发延迟消息。
         TransactionSynchronizationManager.registerSynchronization(object : TransactionSynchronization {
             override fun afterCommit() {
+                // 这段代码只有在「数据库事务真正提交成功之后」才会执行，它保证了时序
+                // 核心保证：消息发送和订单落库，变成了「先有订单，后有消息」的严格先后关系，
+                // 绝不会出现「消息发了但订单没了」的错乱。
                 rabbitTemplate.convertAndSend(MQConstant.ORDER_EXCHANGE, "", id) { message ->
                     // 消息级 TTL：单位是毫秒。调试用 30 秒，生产可改 15 分钟（900000ms）。
                     // expiration 属性本身要的是字符串，这里把数值常量转成字符串
