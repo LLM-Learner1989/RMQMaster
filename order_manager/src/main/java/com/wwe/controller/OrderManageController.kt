@@ -30,7 +30,7 @@ class OrderManageController {
     /**
      * 模拟用户支付。
      * example: 浏览器访问 http://localhost:82/pay?id=订单UUID
-     * 支付后订单状态=已支付(1)，15s 后死信取消时会检测到已支付而跳过。
+     * 支付后订单状态=已支付(1)，30s 后死信取消时会检测到已支付而跳过。
      */
     @GetMapping("/pay")
     fun pay(id: String): String {
@@ -39,7 +39,6 @@ class OrderManageController {
             log.info("订单支付成功, id={}", id)
             "支付成功, id=$id"
         } else {
-            // 之前的 Bug：这里无脑打印「支付成功」，实际订单可能已被超时取消。
             log.warn("订单支付被拒绝（不存在或状态非法）, id={}", id)
             "支付失败：订单不存在或当前状态不可支付, id=$id"
         }
